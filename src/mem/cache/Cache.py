@@ -152,6 +152,9 @@ class BaseCache(ClockedObject):
     # data cache.
     write_allocator = Param.WriteAllocator(NULL, "Write allocator")
 
+    # Whether this cache acts as a victim cache for the upstream cache.
+    victim_cache = Param.Bool(False, "Victim cache")
+
 class Cache(BaseCache):
     type = 'Cache'
     cxx_header = 'mem/cache/cache.hh'

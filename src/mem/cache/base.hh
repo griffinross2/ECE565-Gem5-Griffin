@@ -981,6 +981,9 @@ class BaseCache : public ClockedObject
      * Normally this is all possible memory addresses. */
     const AddrRangeList addrRanges;
 
+    /** Whether this cache is a victim cache */
+    const bool isVictimCache;
+
   public:
     /** System we are currently operating in. */
     System *system;

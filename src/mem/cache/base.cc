@@ -109,6 +109,7 @@ BaseCache::BaseCache(const BaseCacheParams &p, unsigned blk_size)
       noTargetMSHR(nullptr),
       missCount(p.max_miss_count),
       addrRanges(p.addr_ranges.begin(), p.addr_ranges.end()),
+      isVictimCache(p.victim_cache),
       system(p.system),
       stats(*this)
 {
