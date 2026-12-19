@@ -100,7 +100,7 @@ Cache::satisfyRequest(PacketPtr pkt, CacheBlk *blk,
                 }
             } else if (blk->isSet(CacheBlk::WritableBit) &&
                 !pending_downgrade && !pkt->hasSharers() &&
-                pkt->cmd != MemCmd::ReadCleanReq) {
+                (pkt->cmd != MemCmd::ReadCleanReq || isBelowVictimCache)) { // Victim cache: read clean provides a writable copy to victim, then on to L1
                 // we can give the requestor a writable copy on a read
                 // request if:
                 // - we have a writable copy at this level (& below)
@@ -111,7 +111,7 @@ Cache::satisfyRequest(PacketPtr pkt, CacheBlk *blk,
                 //   snooping the packet)
                 // - the read has explicitly asked for a clean
                 //   copy of the line
-                if (blk->isSet(CacheBlk::DirtyBit)) {
+                if (blk->isSet(CacheBlk::DirtyBit) && pkt->cmd != MemCmd::ReadCleanReq) { // Victim cache: we keep this dirty, even though we give a writable copy upstream
                     // special considerations if we're owner:
                     if (!deferred_response) {
                         // respond with the line in Modified state

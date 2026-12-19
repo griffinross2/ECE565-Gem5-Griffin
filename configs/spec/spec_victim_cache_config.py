@@ -165,7 +165,15 @@ parser.add_argument("--enable-victim-cache", action='store_true', dest='victim_c
                     help="Enable victim cache (3-level: L1→L2(victim)→L3)")
 parser.add_argument("--disable-victim-cache", action='store_false', dest='victim_cache_enabled',
                     help="Disable victim cache (2-level: L1→L2, L2 is 128KB like baseline)")
+parser.add_argument("--enable-true-victim-cache", action='store_true', dest='true_victim_cache_enabled',
+                    help="Enable true victim cache: victim cache, if enabled, is improved from simple mostly_excl implementation")
+parser.add_argument("--disable-true-victim-cache", action='store_false', dest='true_victim_cache_enabled',
+                    help="Disable true victim cache: victim cache, if enabled, is implemented only as mostly_excl")
+parser.add_argument("--small-victim-cache", action='store_true', dest='small_victim',
+                    help="Set the victim cache size to 1KB")
+parser.set_defaults(small_victim=False)  # Default: victim cache size is 4KB
 parser.set_defaults(victim_cache_enabled=True)  # Default: victim cache ON
+parser.set_defaults(true_victim_cache_enabled=False)  # Default: true victim cache OFF
 
 # Fast-forward and Simulation Control Parameters
 parser.add_argument("--ff-instructions", type=int, default=0,
@@ -329,7 +337,12 @@ else:
         # L2 Cache (Victim Cache): 64 entries, fully-assoc, 1 cycle, mostly_excl
         # This simulates a victim cache between L1 and L3
         system.l2 = VictimCacheL2(clk_domain=system.cpu_clk_domain)
-        print("L2 (Victim):  4KB (64 entries), fully-assoc, 1 cycle, mostly_excl")
+        if args.small_victim:
+            system.l2.size = '1kB'
+            system.l2.assoc = 16
+            print("L2 (Victim):  1KB (16 entries), fully-assoc, 1 cycle, mostly_excl")
+        else:
+            print("L2 (Victim):  4KB (64 entries), fully-assoc, 1 cycle, mostly_excl")
         
         # Create crossbars for three-level hierarchy
         # L1 ← tol2bus → L2 ← tol3bus → L3 ← membus → Memory
@@ -370,7 +383,11 @@ else:
         if args.victim_cache_enabled:
             # Victim cache config: Send L1 evictions to victim cache
             dcache.writeback_clean = True
-            icache.writeback_clean = False 
+            icache.writeback_clean = False
+            if args.true_victim_cache_enabled:
+                print("True Victim Cache enabled")
+                icache.writeback_clean = True  # Allow L1 I-cache to write back clean lines to victim cache
+                system.l3.below_victim_cache = True
         else:
             # Baseline config: Normal L1 behavior (no writeback of clean lines)
             dcache.writeback_clean = False

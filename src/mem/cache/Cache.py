@@ -155,6 +155,9 @@ class BaseCache(ClockedObject):
     # Whether this cache acts as a victim cache for the upstream cache.
     victim_cache = Param.Bool(False, "Victim cache")
 
+    # Whether this cache is below a victim cache.
+    below_victim_cache = Param.Bool(False, "Below a victim cache")
+
 class Cache(BaseCache):
     type = 'Cache'
     cxx_header = 'mem/cache/cache.hh'
